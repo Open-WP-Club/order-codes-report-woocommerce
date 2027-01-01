@@ -123,8 +123,13 @@ class WC_Order {
 		public int $customer_id = 0,
 		public string $status = 'completed',
 		public array $refunded = array(),
-		public int $id = 1042
+		public int $id = 1042,
+		public string $billing_company = ''
 	) {}
+
+	public function get_billing_company(): string {
+		return $this->billing_company;
+	}
 
 	public function get_items(): array {
 		return $this->items;
@@ -159,6 +164,6 @@ class WP_User {
 	public function __construct( public array $roles = array() ) {}
 }
 
-foreach ( array( 'columns', 'settings', 'snapshot', 'spreadsheet', 'report', 'access', 'download', 'emails', 'account' ) as $ocrw_class ) {
+foreach ( array( 'columns', 'settings', 'snapshot', 'spreadsheet', 'report', 'access', 'customer-access', 'email-options', 'download', 'emails', 'account' ) as $ocrw_class ) {
 	require_once OCRW_DIR . 'includes/class-' . $ocrw_class . '.php';
 }

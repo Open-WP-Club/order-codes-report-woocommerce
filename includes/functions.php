@@ -58,3 +58,25 @@ function ocrw_plugin_row_meta( array $links, string $file ): array {
 
 	return $links;
 }
+
+/**
+ * On the Plugins screen, warn when WooCommerce is older than 11.3, which added the customs fields
+ * (commodity code, country of origin, customs description).
+ */
+function ocrw_old_woocommerce_notice(): void {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	if ( null === $screen || 'plugins' !== $screen->id || ! defined( 'WC_VERSION' ) || ! version_compare( WC_VERSION, '11.3', '<' ) || ! current_user_can( 'activate_plugins' ) ) {
+		return;
+	}
+
+	printf(
+		'<div class="notice notice-warning"><p>%s</p></div>',
+		esc_html(
+			sprintf(
+				/* translators: %s: installed WooCommerce version. */
+				__( 'Order Codes Report needs WooCommerce 11.3 or newer for the commodity code, country of origin and customs description. You have WooCommerce %s: until you update, those columns stay empty.', 'order-codes-report-woocommerce' ),
+				WC_VERSION
+			)
+		)
+	);
+}

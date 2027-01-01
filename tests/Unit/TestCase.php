@@ -14,11 +14,18 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 	use MockeryPHPUnitIntegration;
 
 	/**
-	 * Saved plugin settings returned by get_option().
+	 * Stored options returned by get_option(), keyed by option name.
 	 *
 	 * @var array<string, mixed>
 	 */
-	protected array $saved_settings = array();
+	protected array $options = array();
+
+	/**
+	 * User meta returned by get_user_meta(), keyed by user ID, then meta key.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	protected array $user_meta = array();
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -26,7 +33,8 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 		Functions\stubTranslationFunctions();
 		Functions\stubEscapeFunctions();
 		Functions\when( 'sanitize_key' )->alias( static fn ( $key ): string => preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $key ) ) );
-		Functions\when( 'get_option' )->alias( fn (): array => $this->saved_settings );
+		Functions\when( 'get_option' )->alias( fn ( string $name, $fallback = false ) => $this->options[ $name ] ?? $fallback );
+		Functions\when( 'get_user_meta' )->alias( fn ( int $user_id, string $key ) => $this->user_meta[ $user_id ][ $key ] ?? '' );
 		Functions\when( 'wc_get_is_paid_statuses' )->justReturn( array( 'processing', 'completed' ) );
 	}
 

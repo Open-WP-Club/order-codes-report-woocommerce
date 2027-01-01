@@ -25,11 +25,15 @@ Bug reports help most with the WordPress, WooCommerce and plugin versions, the s
 | `includes/class-snapshot.php` | Copies the product codes into each order line and builds the report lines. |
 | `includes/class-spreadsheet.php` | CSV and XLSX writers (no libraries: XLSX is built with `ZipArchive`). |
 | `includes/class-report.php` | Writes an order's report into a private temporary folder. |
-| `includes/class-access.php` | Who receives and who may download a report. |
+| `includes/class-access.php` | Who receives and who may download a report: the per-customer choice, then the shop rule. |
+| `includes/class-customer-access.php` | The per-customer choice in Users: profile field, list column and bulk actions. |
+| `includes/class-email-options.php` | Reads the "Product codes" email settings without loading the WooCommerce mailer. |
+| `includes/class-product-codes-email.php` | The "Product codes" `WC_Email`, loaded from `woocommerce_email_classes`. |
 | `includes/class-download.php` | The signed `admin-post.php` download link. |
-| `includes/class-emails.php` | Email attachments. |
+| `includes/class-emails.php` | Registers the email, attaches the file to other emails, the order action. |
 | `includes/class-account.php` | Buttons in My Account and the order edit screen. |
 | `views/settings-page.php` | Settings screen template. |
+| `views/emails/` | Email templates (HTML and plain); themes override them in `woocommerce/emails/`. |
 
 ## Tests
 

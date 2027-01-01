@@ -2,12 +2,12 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Order Codes Report for WooCommerce 0.1.0\n"
+"Project-Id-Version: Order Codes Report for WooCommerce 0.2.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Open-WP-Club/order-codes-report-woocommerce/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T20:22:34+00:00\n"
+"POT-Creation-Date: 2027-01-01T20:45:02+00:00\n"
 "X-Domain: order-codes-report-woocommerce\n"
 
 #. Description of the plugin
@@ -20,7 +20,7 @@ msgstr ""
 msgid "Order Codes Report for WooCommerce"
 msgstr ""
 
-#: includes/class-account.php:31
+#: includes/class-account.php:31 includes/class-customer-access.php:99 includes/class-product-codes-email.php:33
 msgid "Product codes"
 msgstr ""
 
@@ -64,6 +64,62 @@ msgstr ""
 msgid "Quantity"
 msgstr ""
 
+#: includes/class-customer-access.php:39
+msgid "Follow the shop rule"
+msgstr ""
+
+#: includes/class-customer-access.php:40
+msgid "Always send"
+msgstr ""
+
+#: includes/class-customer-access.php:41
+msgid "Never send"
+msgstr ""
+
+#: includes/class-customer-access.php:57
+msgid "Product codes report"
+msgstr ""
+
+#: includes/class-customer-access.php:60
+msgid "Send product codes"
+msgstr ""
+
+#: includes/class-customer-access.php:68
+msgid "Overrides the shop rule in WooCommerce → Order Codes Report for this customer."
+msgstr ""
+
+#: includes/class-customer-access.php:119
+msgid "Always"
+msgstr ""
+
+#: includes/class-customer-access.php:120
+msgid "Never"
+msgstr ""
+
+#: includes/class-customer-access.php:121
+msgid "Shop rule"
+msgstr ""
+
+#: includes/class-customer-access.php:136
+msgid "Product codes: always send"
+msgstr ""
+
+#: includes/class-customer-access.php:137
+msgid "Product codes: never send"
+msgstr ""
+
+#: includes/class-customer-access.php:138
+msgid "Product codes: follow the shop rule"
+msgstr ""
+
+#. translators: %d: number of users.
+#: includes/class-customer-access.php:182
+#, php-format
+msgid "Product codes setting changed for %d user."
+msgid_plural "Product codes setting changed for %d users."
+msgstr[0] ""
+msgstr[1] ""
+
 #: includes/class-download.php:56
 msgid "This download link has expired. Open the order again and use the new link."
 msgstr ""
@@ -74,6 +130,54 @@ msgstr ""
 
 #: includes/class-download.php:66
 msgid "The codes file could not be created. Please try again later."
+msgstr ""
+
+#: includes/class-emails.php:107
+msgid "Email product codes to customer"
+msgstr ""
+
+#: includes/class-emails.php:125
+msgid "Product codes could not be emailed. Check that the order has a billing email and products, and that the site can send email."
+msgstr ""
+
+#: includes/class-product-codes-email.php:34
+msgid "Sends customers a spreadsheet with the product codes of their order (SKU, EAN, commodity code). Who receives it is set in WooCommerce → Order Codes Report."
+msgstr ""
+
+#: includes/class-product-codes-email.php:58
+msgid "Product codes for your {site_title} order #{order_number}"
+msgstr ""
+
+#: includes/class-product-codes-email.php:67
+msgid "Product codes for order #{order_number}"
+msgstr ""
+
+#: includes/class-product-codes-email.php:76
+msgid "The attached file lists the same codes for your records."
+msgstr ""
+
+#: includes/class-product-codes-email.php:96
+msgid "Send when the order is"
+msgstr ""
+
+#: includes/class-product-codes-email.php:101
+msgid "Completed"
+msgstr ""
+
+#: includes/class-product-codes-email.php:102
+msgid "Processing (paid)"
+msgstr ""
+
+#: includes/class-product-codes-email.php:105
+msgid "Shop managers can also send it any time from the order screen: Order actions → Email product codes to customer."
+msgstr ""
+
+#: includes/class-product-codes-email.php:108
+msgid "Also attach the file to"
+msgstr ""
+
+#: includes/class-product-codes-email.php:114
+msgid "Other WooCommerce emails that carry the same file, for customers who receive reports. This works even when this email is turned off."
 msgstr ""
 
 #. translators: %s: order number. Used as a file name: keep it short, without spaces.
@@ -87,7 +191,7 @@ msgstr ""
 msgid "Order codes"
 msgstr ""
 
-#: includes/class-settings.php:89 includes/class-settings.php:90 views/settings-page.php:21
+#: includes/class-settings.php:94 includes/class-settings.php:95 views/settings-page.php:23
 msgid "Order Codes Report"
 msgstr ""
 
@@ -103,71 +207,131 @@ msgstr ""
 msgid "Report issues"
 msgstr ""
 
-#: views/settings-page.php:23
+#. translators: %s: installed WooCommerce version.
+#: includes/functions.php:77
+#, php-format
+msgid "Order Codes Report needs WooCommerce 11.3 or newer for the commodity code, country of origin and customs description. You have WooCommerce %s: until you update, those columns stay empty."
+msgstr ""
+
+#. translators: %s: order number.
+#: views/emails/plain/product-codes.php:22 views/emails/product-codes.php:37
+#, php-format
+msgid "Here are the product codes for order #%s."
+msgstr ""
+
+#. translators: %s: customer first name.
+#: views/emails/product-codes.php:28
+#, php-format
+msgid "Hi %s,"
+msgstr ""
+
+#: views/emails/product-codes.php:30
+msgid "Hi,"
+msgstr ""
+
+#: views/settings-page.php:26
+msgid "The commodity code, country of origin and customs description fields need WooCommerce 11.3 or newer. Until you update WooCommerce, those columns stay empty."
+msgstr ""
+
+#: views/settings-page.php:28
 msgid "Give customers a spreadsheet of the product codes in each order. The codes come from the product fields WooCommerce already has: SKU, GTIN/EAN, MPN and, under Shipping → Customs, the commodity code, country of origin and customs description."
 msgstr ""
 
-#: views/settings-page.php:24
+#: views/settings-page.php:29
 msgid "Each order keeps the codes it was placed with, so later catalog changes do not change old reports."
 msgstr ""
 
-#: views/settings-page.php:32
+#: views/settings-page.php:37
 msgid "File format"
 msgstr ""
 
-#: views/settings-page.php:37
+#: views/settings-page.php:42
 msgid "Excel (XLSX): codes stay text, leading zeros are kept"
 msgstr ""
 
-#: views/settings-page.php:41
+#: views/settings-page.php:46
 msgid "CSV"
 msgstr ""
 
-#: views/settings-page.php:44
+#: views/settings-page.php:49
 msgid "XLSX needs the PHP zip extension, which this server does not have. Reports are sent as CSV."
 msgstr ""
 
-#: views/settings-page.php:50
+#: views/settings-page.php:55
 msgid "CSV delimiter"
 msgstr ""
 
-#: views/settings-page.php:53
+#: views/settings-page.php:58
 msgid "Semicolon (;), for Excel with European settings"
 msgstr ""
 
-#: views/settings-page.php:54
+#: views/settings-page.php:59
 msgid "Comma (,)"
 msgstr ""
 
-#: views/settings-page.php:59
+#: views/settings-page.php:64
 msgid "Columns"
 msgstr ""
 
-#: views/settings-page.php:68
+#: views/settings-page.php:73
 msgid "When no column is ticked, the default columns are used."
 msgstr ""
 
-#: views/settings-page.php:73
-msgid "Attach to emails"
+#: views/settings-page.php:78
+msgid "Who receives reports"
 msgstr ""
 
-#: views/settings-page.php:86
-msgid "Customers"
-msgstr ""
-
-#: views/settings-page.php:91
+#: views/settings-page.php:83
 msgid "Every customer, guests included"
 msgstr ""
 
-#: views/settings-page.php:95
+#: views/settings-page.php:87
 msgid "Only customers with one of these roles (for example, your B2B role):"
 msgstr ""
 
-#: views/settings-page.php:109
-msgid "My Account"
+#: views/settings-page.php:99
+msgid "Only customers I allow one by one"
+msgstr ""
+
+#: views/settings-page.php:105
+msgid "And only for orders with a company name in the billing details"
+msgstr ""
+
+#. translators: %s: link to the Users screen.
+#: views/settings-page.php:112
+#, php-format
+msgid "To always or never send reports to a single customer, whatever these rules say, open the customer in %s (the \"Product codes report\" field), or select customers in the list and use the bulk actions."
 msgstr ""
 
 #: views/settings-page.php:113
+msgid "Users"
+msgstr ""
+
+#: views/settings-page.php:120
+msgid "Emails"
+msgstr ""
+
+#: views/settings-page.php:124
+msgid "The \"Product codes\" email is on."
+msgstr ""
+
+#: views/settings-page.php:126
+msgid "The \"Product codes\" email is off."
+msgstr ""
+
+#: views/settings-page.php:128
+msgid "Manage it in WooCommerce → Settings → Emails"
+msgstr ""
+
+#: views/settings-page.php:130
+msgid "There you turn it on, choose when it is sent, edit its subject and text, and pick other WooCommerce emails that should carry the file too."
+msgstr ""
+
+#: views/settings-page.php:134
+msgid "My Account"
+msgstr ""
+
+#: views/settings-page.php:138
 msgid "Let customers download the report of their paid orders from My Account"
 msgstr ""
 

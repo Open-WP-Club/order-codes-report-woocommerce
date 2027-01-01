@@ -33,37 +33,38 @@ final class SettingsTest extends TestCase {
 		$this->assertSame( array( 'sku', 'commodity_code', 'quantity' ), $settings['columns'] );
 	}
 
-	public function test_the_form_with_nothing_ticked_clears_emails_roles_and_my_account(): void {
-		$settings = Settings::sanitize( array( 'submitted' => '1' ) );
+	public function test_the_form_with_nothing_ticked_clears_roles_and_checkboxes(): void {
+		$settings = Settings::sanitize( array( 'submitted' => '1', 'require_company' => '1' ) );
+		$cleared  = Settings::sanitize( array( 'submitted' => '1' ) );
 
-		$this->assertSame( array(), $settings['emails'] );
-		$this->assertSame( array(), $settings['roles'] );
+		$this->assertTrue( $settings['require_company'] );
+		$this->assertFalse( $cleared['require_company'] );
+		$this->assertSame( array(), $cleared['roles'] );
+		$settings = $cleared;
 		$this->assertFalse( $settings['my_account'] );
 		$this->assertArrayNotHasKey( 'submitted', $settings );
 	}
 
-	public function test_stored_empty_lists_stay_empty(): void {
-		$this->saved_settings = array(
-			'emails'     => array(),
+	public function test_stored_values_are_kept(): void {
+		$this->options['ocrw_settings'] = array(
+			'audience'   => 'allowed',
 			'my_account' => false,
 		);
 
 		$settings = Settings::get();
 
-		$this->assertSame( array(), $settings['emails'] );
+		$this->assertSame( 'allowed', $settings['audience'] );
 		$this->assertFalse( $settings['my_account'] );
 	}
 
-	public function test_email_ids_and_roles_are_cleaned(): void {
+	public function test_roles_are_cleaned(): void {
 		$settings = Settings::sanitize(
 			array(
-				'emails' => array( 'customer_completed_order', '<b>x</b>', 'customer_completed_order' ),
-				'roles'  => array( 'B2B Customer' ),
+				'roles' => array( 'B2B Customer', '<b>x</b>', 'B2B Customer' ),
 			)
 		);
 
-		$this->assertSame( array( 'customer_completed_order', 'bxb' ), $settings['emails'] );
-		$this->assertSame( array( 'b2bcustomer' ), $settings['roles'] );
+		$this->assertSame( array( 'b2bcustomer', 'bxb' ), $settings['roles'] );
 	}
 
 	public function test_account_emails_are_not_offered(): void {

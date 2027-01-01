@@ -19,26 +19,31 @@ final class Settings {
 	public const GROUP  = 'ocrw_settings_group';
 
 	/**
+	 * Who receives reports: every customer, customers with chosen roles, or only customers allowed one by one.
+	 */
+	public const AUDIENCES = array( 'all', 'roles', 'allowed' );
+
+	/**
 	 * Default values of every setting.
 	 *
-	 * @return array{format: string, delimiter: string, columns: list<string>, emails: list<string>, audience: string, roles: list<string>, my_account: bool}
+	 * @return array{format: string, delimiter: string, columns: list<string>, audience: string, roles: list<string>, require_company: bool, my_account: bool}
 	 */
 	public static function defaults(): array {
 		return array(
-			'format'     => 'xlsx',
-			'delimiter'  => ';',
-			'columns'    => Columns::defaults(),
-			'emails'     => array( 'customer_completed_order' ),
-			'audience'   => 'all',
-			'roles'      => array(),
-			'my_account' => true,
+			'format'          => 'xlsx',
+			'delimiter'       => ';',
+			'columns'         => Columns::defaults(),
+			'audience'        => 'all',
+			'roles'           => array(),
+			'require_company' => false,
+			'my_account'      => true,
 		);
 	}
 
 	/**
 	 * The saved settings, completed with the defaults.
 	 *
-	 * @return array{format: string, delimiter: string, columns: list<string>, emails: list<string>, audience: string, roles: list<string>, my_account: bool}
+	 * @return array{format: string, delimiter: string, columns: list<string>, audience: string, roles: list<string>, require_company: bool, my_account: bool}
 	 */
 	public static function get(): array {
 		$saved = get_option( self::OPTION, array() );
@@ -51,7 +56,7 @@ final class Settings {
 	 * The settings form sends a "submitted" marker: there a missing checkbox list means "none ticked".
 	 *
 	 * @param mixed $input Raw values.
-	 * @return array{format: string, delimiter: string, columns: list<string>, emails: list<string>, audience: string, roles: list<string>, my_account: bool}
+	 * @return array{format: string, delimiter: string, columns: list<string>, audience: string, roles: list<string>, require_company: bool, my_account: bool}
 	 */
 	public static function sanitize( $input ): array {
 		$defaults = self::defaults();
@@ -70,13 +75,13 @@ final class Settings {
 		}
 
 		return array(
-			'format'     => in_array( $format, array( 'xlsx', 'csv' ), true ) ? $format : $defaults['format'],
-			'delimiter'  => in_array( $delimiter, array( ',', ';' ), true ) ? $delimiter : $defaults['delimiter'],
-			'columns'    => $columns,
-			'emails'     => isset( $input['emails'] ) ? self::keys( $input['emails'] ) : ( $submitted ? array() : $defaults['emails'] ),
-			'audience'   => in_array( $audience, array( 'all', 'roles' ), true ) ? $audience : $defaults['audience'],
-			'roles'      => isset( $input['roles'] ) ? self::keys( $input['roles'] ) : $defaults['roles'],
-			'my_account' => isset( $input['my_account'] ) ? (bool) $input['my_account'] : ( $submitted ? false : $defaults['my_account'] ),
+			'format'          => in_array( $format, array( 'xlsx', 'csv' ), true ) ? $format : $defaults['format'],
+			'delimiter'       => in_array( $delimiter, array( ',', ';' ), true ) ? $delimiter : $defaults['delimiter'],
+			'columns'         => $columns,
+			'audience'        => in_array( $audience, self::AUDIENCES, true ) ? $audience : $defaults['audience'],
+			'roles'           => isset( $input['roles'] ) ? self::keys( $input['roles'] ) : $defaults['roles'],
+			'require_company' => isset( $input['require_company'] ) ? (bool) $input['require_company'] : ( $submitted ? false : $defaults['require_company'] ),
+			'my_account'      => isset( $input['my_account'] ) ? (bool) $input['my_account'] : ( $submitted ? false : $defaults['my_account'] ),
 		);
 	}
 
@@ -119,7 +124,9 @@ final class Settings {
 
 		$settings      = self::get();
 		$columns       = Columns::all();
-		$emails        = self::email_choices();
+		$email_url     = admin_url( 'admin.php?page=wc-settings&tab=email&section=' . strtolower( Email_Options::KEY ) );
+		$email_enabled = Email_Options::is_turned_on();
+		$old_wc        = defined( 'WC_VERSION' ) && version_compare( WC_VERSION, '11.3', '<' );
 		$roles         = wp_roles()->get_names();
 		$zip_available = class_exists( \ZipArchive::class );
 
@@ -127,7 +134,7 @@ final class Settings {
 	}
 
 	/**
-	 * The customer emails a report can be attached to.
+	 * The other customer order emails the report can be attached to.
 	 *
 	 * @return array<string, string> Email ID => title.
 	 */
@@ -138,7 +145,7 @@ final class Settings {
 		}
 
 		foreach ( WC()->mailer()->get_emails() as $email ) {
-			if ( $email instanceof \WC_Email && $email->is_customer_email() && self::is_order_email( $email->id ) ) {
+			if ( $email instanceof \WC_Email && $email->is_customer_email() && self::is_order_email( $email->id ) && Email_Options::ID !== $email->id ) {
 				$choices[ $email->id ] = $email->get_title();
 			}
 		}
