@@ -7,7 +7,7 @@
 		"node": ">=22"
 	},
 	"scripts": {
-		"test:e2e": "node --test --test-concurrency=1 tests/e2e/"
+		"test:e2e": "node --test --test-concurrency=1 tests/e2e/*.test.mjs"
 	},
 	"devDependencies": {
 		"@wp-playground/cli": "^3.1.73"
