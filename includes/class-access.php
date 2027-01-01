@@ -13,9 +13,11 @@ defined( 'ABSPATH' ) || exit;
  * Decides which customers receive reports and who may download one.
  *
  * The order of the rules:
- * 1. A choice made for one customer (Users → Edit user, or the bulk actions in Users) wins: "Always" or "Never".
- * 2. Otherwise the shop rule applies: every customer, customers with chosen roles, or only customers allowed one by one.
- * 3. "Only orders with a company name" then leaves out orders without a billing company.
+ * 1. The shop rule: every customer, or only chosen customer types (user roles, and guests).
+ * 2. "Business customers only" then leaves out orders without a company name or a business ID field.
+ * 3. An exception set for one customer (Users → Edit user, or the bulk actions in Users) overrides both: "Always" or "Never".
+ *
+ * @phpstan-import-type Options from Settings
  */
 final class Access {
 
@@ -33,8 +35,8 @@ final class Access {
 	/**
 	 * Whether the customer of an order receives reports.
 	 *
-	 * @param \WC_Order                                                           $order    The order.
-	 * @param array{audience: string, roles: list<string>, require_company: bool} $settings Plugin settings.
+	 * @param \WC_Order $order    The order.
+	 * @param Options   $settings Plugin settings.
 	 */
 	public static function customer_receives( \WC_Order $order, array $settings ): bool {
 		$customer_id = $order->get_customer_id();
@@ -42,15 +44,11 @@ final class Access {
 		$customer    = $customer instanceof \WP_User ? $customer : null;
 		$choice      = null === $customer ? '' : self::customer_choice( $customer_id );
 
-		if ( self::ALWAYS === $choice ) {
-			$receives = true;
-		} elseif ( self::NEVER === $choice ) {
-			$receives = false;
+		if ( '' !== $choice ) {
+			$receives = self::ALWAYS === $choice;
 		} else {
-			$receives = self::shop_rule_allows( $customer, $settings );
-			if ( $receives && $settings['require_company'] ) {
-				$receives = '' !== trim( (string) $order->get_billing_company() );
-			}
+			$receives = self::type_allowed( $customer, $settings )
+				&& ( ! $settings['business_only'] || self::is_business_order( $order, $settings['business_fields'] ) );
 		}
 
 		/**
@@ -65,6 +63,41 @@ final class Access {
 	}
 
 	/**
+	 * Whether a signed-in customer can receive reports at all, before looking at an order: used to show the
+	 * period download in My Account. The business rule is checked later, order by order.
+	 *
+	 * @param \WP_User $customer The customer.
+	 * @param Options  $settings Plugin settings.
+	 */
+	public static function user_may_receive( \WP_User $customer, array $settings ): bool {
+		$choice = self::customer_choice( $customer->ID );
+
+		return '' !== $choice ? self::ALWAYS === $choice : self::type_allowed( $customer, $settings );
+	}
+
+	/**
+	 * Whether an order comes from a business: it has a company name or one of the business ID fields
+	 * (for example a VAT number or company ID stored by an invoicing plugin).
+	 *
+	 * @param \WC_Order    $order  The order.
+	 * @param list<string> $fields Order meta keys that hold a business ID.
+	 */
+	public static function is_business_order( \WC_Order $order, array $fields ): bool {
+		if ( '' !== trim( (string) $order->get_billing_company() ) ) {
+			return true;
+		}
+
+		foreach ( $fields as $field ) {
+			$value = $order->get_meta( $field, true );
+			if ( is_scalar( $value ) && '' !== trim( (string) $value ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
 	 * The choice stored for one customer: always, never, or empty for the shop rule.
 	 *
 	 * @param int $user_id User ID.
@@ -76,26 +109,28 @@ final class Access {
 	}
 
 	/**
-	 * Whether the shop rule lets a customer (or a guest, when null) receive reports.
+	 * Whether the shop rule allows a customer type: a user's roles, or "guest" when there is no account.
 	 *
-	 * @param \WP_User|null                                $customer The customer.
-	 * @param array{audience: string, roles: list<string>} $settings Plugin settings.
+	 * @param \WP_User|null $customer The customer.
+	 * @param Options       $settings Plugin settings.
 	 */
-	private static function shop_rule_allows( ?\WP_User $customer, array $settings ): bool {
-		return match ( $settings['audience'] ) {
-			'all'   => true,
-			'roles' => null !== $customer && array() !== array_intersect( (array) $customer->roles, $settings['roles'] ),
-			default => false,
-		};
+	private static function type_allowed( ?\WP_User $customer, array $settings ): bool {
+		if ( 'all' === $settings['audience'] ) {
+			return true;
+		}
+
+		$types = null === $customer ? array( Settings::GUEST ) : array_map( 'strval', (array) $customer->roles );
+
+		return array() !== array_intersect( $types, $settings['customer_types'] );
 	}
 
 	/**
 	 * Whether a user may download the report of an order: shop managers always, the customer from My Account
 	 * once the order is paid.
 	 *
-	 * @param \WC_Order                                                                             $order    The order.
-	 * @param int                                                                                   $user_id  User ID.
-	 * @param array{audience: string, roles: list<string>, require_company: bool, my_account: bool} $settings Plugin settings.
+	 * @param \WC_Order $order    The order.
+	 * @param int       $user_id  User ID.
+	 * @param Options   $settings Plugin settings.
 	 */
 	public static function user_can_download( \WC_Order $order, int $user_id, array $settings ): bool {
 		if ( $user_id <= 0 ) {
@@ -112,9 +147,9 @@ final class Access {
 	/**
 	 * Whether the customer can download the report from My Account.
 	 *
-	 * @param \WC_Order                                                                             $order    The order.
-	 * @param int                                                                                   $user_id  User ID.
-	 * @param array{audience: string, roles: list<string>, require_company: bool, my_account: bool} $settings Plugin settings.
+	 * @param \WC_Order $order    The order.
+	 * @param int       $user_id  User ID.
+	 * @param Options   $settings Plugin settings.
 	 */
 	public static function customer_can_download( \WC_Order $order, int $user_id, array $settings ): bool {
 		return $settings['my_account']

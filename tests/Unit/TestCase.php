@@ -36,6 +36,9 @@ abstract class TestCase extends \PHPUnit\Framework\TestCase {
 		Functions\when( 'get_option' )->alias( fn ( string $name, $fallback = false ) => $this->options[ $name ] ?? $fallback );
 		Functions\when( 'get_user_meta' )->alias( fn ( int $user_id, string $key ) => $this->user_meta[ $user_id ][ $key ] ?? '' );
 		Functions\when( 'wc_get_is_paid_statuses' )->justReturn( array( 'processing', 'completed' ) );
+		Functions\when( 'wc_get_price_decimals' )->justReturn( 2 );
+		Functions\when( 'sanitize_text_field' )->alias( static fn ( $text ): string => trim( strip_tags( (string) $text ) ) );
+		Functions\when( 'absint' )->alias( static fn ( $value ): int => abs( (int) $value ) );
 	}
 
 	protected function tearDown(): void {

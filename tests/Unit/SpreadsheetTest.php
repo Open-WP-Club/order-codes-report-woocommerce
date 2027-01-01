@@ -52,12 +52,13 @@ final class SpreadsheetTest extends TestCase {
 
 		$written = Spreadsheet::xlsx(
 			array(
-				array( 'SKU', 'Code', 'Qty' ),
-				array( 'A&B <1>', '0901210010', '3' ),
+				array( 'SKU', 'Code', 'Qty', 'Total' ),
+				array( 'A&B <1>', '0901210010', '3', '12.50' ),
 			),
 			$path,
 			'Order: codes',
-			array( 2 )
+			array( 2, 3 ),
+			array( 3 )
 		);
 
 		$zip = new \ZipArchive();
@@ -70,6 +71,7 @@ final class SpreadsheetTest extends TestCase {
 		$this->assertTrue( $written );
 		$this->assertStringContainsString( '<c r="B2" s="2" t="inlineStr"><is><t xml:space="preserve">0901210010</t></is></c>', $sheet );
 		$this->assertStringContainsString( '<c r="C2"><v>3</v></c>', $sheet );
+		$this->assertStringContainsString( '<c r="D2" s="3"><v>12.50</v></c>', $sheet, 'Money keeps two decimals.' );
 		$this->assertStringContainsString( 'A&amp;B &lt;1&gt;', $sheet );
 		$this->assertStringContainsString( '<c r="A1" s="1" t="inlineStr">', $sheet );
 		$this->assertStringContainsString( 'name="Order  codes"', $workbook );

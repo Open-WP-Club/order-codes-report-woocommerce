@@ -36,7 +36,7 @@ final class Customer_Access {
 	 */
 	public static function choices(): array {
 		return array(
-			''             => __( 'Follow the shop rule', 'order-codes-report-woocommerce' ),
+			''             => __( 'Follow the shop rule (customer type)', 'order-codes-report-woocommerce' ),
 			Access::ALWAYS => __( 'Always send', 'order-codes-report-woocommerce' ),
 			Access::NEVER  => __( 'Never send', 'order-codes-report-woocommerce' ),
 		);
@@ -65,7 +65,7 @@ final class Customer_Access {
 							<option value="<?php echo esc_attr( $value ); ?>" <?php selected( $current, $value ); ?>><?php echo esc_html( $label ); ?></option>
 						<?php endforeach; ?>
 					</select>
-					<p class="description"><?php esc_html_e( 'Overrides the shop rule in WooCommerce → Order Codes Report for this customer.', 'order-codes-report-woocommerce' ); ?></p>
+					<p class="description"><?php esc_html_e( 'An exception for this customer only. Usually leave it to the shop rule, which chooses by customer type in WooCommerce → Order Codes Report.', 'order-codes-report-woocommerce' ); ?></p>
 				</td>
 			</tr>
 		</table>

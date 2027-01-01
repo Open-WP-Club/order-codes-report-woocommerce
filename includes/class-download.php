@@ -66,16 +66,6 @@ final class Download {
 			wp_die( esc_html__( 'The codes file could not be created. Please try again later.', 'order-codes-report-woocommerce' ), '', array( 'response' => 500 ) );
 		}
 
-		$type = str_ends_with( $path, '.xlsx' ) ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' : 'text/csv; charset=utf-8';
-
-		nocache_headers();
-		header( 'Content-Type: ' . $type );
-		header( 'Content-Disposition: attachment; filename="' . basename( $path ) . '"' );
-		header( 'Content-Length: ' . (string) filesize( $path ) );
-		header( 'X-Content-Type-Options: nosniff' );
-
-		readfile( $path ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streams our own temporary file.
-		Report::delete( $path );
-		exit;
+		Report::send( $path );
 	}
 }

@@ -10,3 +10,4 @@ parameters:
 		- views
 	scanFiles:
 		- vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+		- tests/stubs/email-editor.php

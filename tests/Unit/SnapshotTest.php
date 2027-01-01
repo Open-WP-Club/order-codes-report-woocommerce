@@ -21,6 +21,8 @@ final class SnapshotTest extends TestCase {
 				'commodity_code'      => '0901210010',
 				'country_of_origin'   => 'BG',
 				'customs_description' => 'Latex balloons',
+				'unit'                => 'pack',
+				'weight'              => '0.2',
 			)
 		);
 
@@ -32,6 +34,8 @@ final class SnapshotTest extends TestCase {
 				'commodity_code'      => '0901210010',
 				'country_of_origin'   => 'BG',
 				'customs_description' => 'Latex balloons',
+				'unit'                => 'pack',
+				'weight'              => '0.2',
 			),
 			Snapshot::from_product( $product )
 		);
@@ -101,5 +105,45 @@ final class SnapshotTest extends TestCase {
 		$order = new \WC_Order( array( 1 => new \WC_Order_Item_Product( 'Ribbon', 1.25, new \WC_Product() ) ) );
 
 		$this->assertSame( '1.25', Snapshot::lines( $order )[0]['quantity'] );
+	}
+
+	public function test_lines_carry_amounts_unit_and_total_weight(): void {
+		$product = new \WC_Product( array( 'sku' => 'B', 'weight' => '0.25' ) );
+		$order   = new \WC_Order( array( 1 => new \WC_Order_Item_Product( 'Balloon', 4, $product, 10.0, 2.0 ) ) );
+
+		$line = Snapshot::lines( $order )[0];
+
+		$this->assertSame( 'pcs', $line['unit'], 'Products without a unit use the default unit.' );
+		$this->assertSame( '1', $line['weight'] );
+		$this->assertSame( '2.50', $line['unit_price'] );
+		$this->assertSame( '10.00', $line['line_total'] );
+		$this->assertSame( '2.00', $line['vat'] );
+		$this->assertSame( '12.00', $line['line_total_incl'] );
+		$this->assertSame( 'EUR', $line['currency'] );
+		$this->assertSame( '1042', $line['order_number'] );
+	}
+
+	public function test_a_partly_refunded_line_keeps_the_amounts_of_the_kept_quantity(): void {
+		$product = new \WC_Product( array( 'unit' => 'kg' ) );
+		$order   = new \WC_Order( array( 1 => new \WC_Order_Item_Product( 'Flour', 4, $product, 10.0, 2.0 ) ), 0, 'completed', array( 1 => -1.0 ) );
+
+		$line = Snapshot::lines( $order )[0];
+
+		$this->assertSame( 'kg', $line['unit'] );
+		$this->assertSame( '3', $line['quantity'] );
+		$this->assertSame( '2.50', $line['unit_price'] );
+		$this->assertSame( '7.50', $line['line_total'] );
+		$this->assertSame( '1.50', $line['vat'] );
+	}
+
+	public function test_codes_stored_by_older_versions_get_empty_new_fields(): void {
+		$item                                = new \WC_Order_Item_Product( 'Old', 1, null );
+		$item->meta[ Snapshot::META_KEY ] = array( 'sku' => 'OLD' );
+
+		$codes = Snapshot::item_codes( $item );
+
+		$this->assertSame( 'OLD', $codes['sku'] );
+		$this->assertSame( '', $codes['unit'] );
+		$this->assertSame( '', $codes['weight'] );
 	}
 }

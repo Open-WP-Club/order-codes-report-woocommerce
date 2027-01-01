@@ -2,12 +2,12 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Order Codes Report for WooCommerce 0.2.0\n"
+"Project-Id-Version: Order Codes Report for WooCommerce 0.3.0\n"
 "Report-Msgid-Bugs-To: https://github.com/Open-WP-Club/order-codes-report-woocommerce/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2027-01-01T20:45:02+00:00\n"
+"POT-Creation-Date: 2027-01-01T21:56:29+00:00\n"
 "X-Domain: order-codes-report-woocommerce\n"
 "Language: bg_BG\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -22,11 +22,11 @@ msgstr "Дава на клиентите таблица с продуктови�
 msgid "Order Codes Report for WooCommerce"
 msgstr "Справка с кодове на поръчки за WooCommerce"
 
-#: includes/class-account.php:31 includes/class-customer-access.php:99 includes/class-product-codes-email.php:33
+#: includes/class-account.php:31 includes/class-customer-access.php:99 includes/class-period-export.php:68 includes/class-period-export.php:80 includes/class-product-codes-email.php:33
 msgid "Product codes"
 msgstr "Продуктови кодове"
 
-#: includes/class-account.php:50
+#: includes/class-account.php:50 includes/class-bulk-download.php:31
 msgid "Download product codes"
 msgstr "Изтегли продуктовите кодове"
 
@@ -34,41 +34,89 @@ msgstr "Изтегли продуктовите кодове"
 msgid "Download product codes report"
 msgstr "Изтегли справката с продуктови кодове"
 
-#: includes/class-columns.php:24
+#. translators: %s: today's date. Used as a file name: keep it short, without spaces.
+#: includes/class-bulk-download.php:60
+#, php-format
+msgid "orders-product-codes-%s"
+msgstr "porachki-produktovi-kodove-%s"
+
+#: includes/class-bulk-download.php:75
+msgid "The selected orders have no products, so there are no product codes to download."
+msgstr "Избраните поръчки нямат продукти, затова няма продуктови кодове за сваляне."
+
+#: includes/class-columns.php:31
+msgid "Order"
+msgstr "Поръчка"
+
+#: includes/class-columns.php:32
+msgid "Order date"
+msgstr "Дата на поръчката"
+
+#: includes/class-columns.php:33 includes/class-product-check.php:232 views/product-check.php:63
 msgid "SKU"
 msgstr "SKU"
 
-#: includes/class-columns.php:25
+#: includes/class-columns.php:34 includes/class-product-check.php:231 views/product-check.php:62
 msgid "Product"
 msgstr "Продукт"
 
-#: includes/class-columns.php:26
+#: includes/class-columns.php:35 includes/class-product-check.php:233 views/product-check.php:64
 msgid "EAN / GTIN"
 msgstr "EAN / GTIN"
 
-#: includes/class-columns.php:27
+#: includes/class-columns.php:36
 msgid "MPN"
 msgstr "MPN"
 
-#: includes/class-columns.php:28
+#: includes/class-columns.php:37 includes/class-product-check.php:234 views/product-check.php:65
 msgid "Commodity code (CN8 / HS)"
 msgstr "Код по КН (КН8 / HS)"
 
-#: includes/class-columns.php:29
+#: includes/class-columns.php:38
 msgid "Country of origin"
 msgstr "Държава на произход"
 
-#: includes/class-columns.php:30
+#: includes/class-columns.php:39
 msgid "Customs description"
 msgstr "Митническо описание"
 
-#: includes/class-columns.php:31
+#: includes/class-columns.php:40
+msgid "Unit"
+msgstr "Мярка"
+
+#: includes/class-columns.php:41
 msgid "Quantity"
 msgstr "Количество"
 
+#. translators: %s: weight unit, such as kg.
+#: includes/class-columns.php:43
+#, php-format
+msgid "Weight (%s)"
+msgstr "Тегло (%s)"
+
+#: includes/class-columns.php:44
+msgid "Unit price excl. VAT"
+msgstr "Единична цена без ДДС"
+
+#: includes/class-columns.php:45
+msgid "Total excl. VAT"
+msgstr "Сума без ДДС"
+
+#: includes/class-columns.php:46
+msgid "VAT"
+msgstr "ДДС"
+
+#: includes/class-columns.php:47
+msgid "Total incl. VAT"
+msgstr "Сума с ДДС"
+
+#: includes/class-columns.php:48
+msgid "Currency"
+msgstr "Валута"
+
 #: includes/class-customer-access.php:39
-msgid "Follow the shop rule"
-msgstr "Според правилото на магазина"
+msgid "Follow the shop rule (customer type)"
+msgstr "По правилото на магазина (тип клиент)"
 
 #: includes/class-customer-access.php:40
 msgid "Always send"
@@ -87,8 +135,8 @@ msgid "Send product codes"
 msgstr "Изпращане на продуктови кодове"
 
 #: includes/class-customer-access.php:68
-msgid "Overrides the shop rule in WooCommerce → Order Codes Report for this customer."
-msgstr "За този клиент отменя правилото на магазина от WooCommerce → Справка с кодове."
+msgid "An exception for this customer only. Usually leave it to the shop rule, which chooses by customer type in WooCommerce → Order Codes Report."
+msgstr "Изключение само за този клиент. Обикновено оставете правилото на магазина, което избира по тип клиент в WooCommerce → Order Codes Report."
 
 #: includes/class-customer-access.php:119
 msgid "Always"
@@ -130,17 +178,143 @@ msgstr "Връзката за изтегляне е изтекла. Отворе
 msgid "You cannot download the codes of this order."
 msgstr "Нямате достъп до кодовете на тази поръчка."
 
-#: includes/class-download.php:66
+#: includes/class-download.php:66 includes/class-guest-link.php:88
 msgid "The codes file could not be created. Please try again later."
 msgstr "Файлът с кодовете не можа да бъде създаден. Опитайте отново по-късно."
 
-#: includes/class-emails.php:107
+#: includes/class-emails.php:121
 msgid "Email product codes to customer"
 msgstr "Изпрати продуктовите кодове на клиента"
 
-#: includes/class-emails.php:125
+#: includes/class-emails.php:139
 msgid "Product codes could not be emailed. Check that the order has a billing email and products, and that the site can send email."
 msgstr "Продуктовите кодове не бяха изпратени. Проверете дали поръчката има имейл за фактуриране и продукти и дали сайтът може да изпраща имейли."
+
+#: includes/class-guest-link.php:79
+msgid "This download link is not valid or has expired. Ask the shop for a new one."
+msgstr "Този линк за сваляне е невалиден или е изтекъл. Поискайте нов от магазина."
+
+#: includes/class-guest-link.php:83
+msgid "The product codes of this order are not available."
+msgstr "Продуктовите кодове на тази поръчка не са достъпни."
+
+#: includes/class-period-export.php:88
+msgid "Product codes are not available for your account."
+msgstr "Продуктовите кодове не са достъпни за вашия профил."
+
+#: includes/class-period-export.php:96
+msgid "There are no paid orders with products in this period."
+msgstr "Няма платени поръчки с продукти в този период."
+
+#: includes/class-period-export.php:101
+msgid "Download one file with the product codes of all your paid orders in a period, for example for your accountant."
+msgstr "Свалете един файл с продуктовите кодове на всичките си платени поръчки за даден период, например за счетоводителя."
+
+#: includes/class-period-export.php:106 includes/class-period-export.php:179
+msgid "From"
+msgstr "От"
+
+#: includes/class-period-export.php:110 includes/class-period-export.php:183
+msgid "To"
+msgstr "До"
+
+#: includes/class-period-export.php:114 includes/class-period-export.php:203
+msgid "Download"
+msgstr "Свали"
+
+#: includes/class-period-export.php:125
+msgid "You cannot download product codes."
+msgstr "Не можете да сваляте продуктови кодове."
+
+#: includes/class-period-export.php:168
+msgid "No paid orders with products match this period."
+msgstr "Няма платени поръчки с продукти в този период."
+
+#: includes/class-period-export.php:172
+msgid "One file with every product line of the paid orders (processing and completed) in a period, with the columns chosen in Settings and the order number and date."
+msgstr "Един файл с всеки продуктов ред от платените поръчки (в обработка и завършени) за даден период, с колоните от Настройки и номера и датата на поръчката."
+
+#: includes/class-period-export.php:173
+msgid "To export chosen orders, select them in WooCommerce → Orders and use the \"Download product codes\" bulk action."
+msgstr "За избрани поръчки ги маркирайте в WooCommerce → Поръчки и изберете груповото действие „Свали продуктовите кодове“."
+
+#: includes/class-period-export.php:187
+msgid "Customer email"
+msgstr "Имейл на клиента"
+
+#: includes/class-period-export.php:190
+msgid "Optional: only the orders with this billing email."
+msgstr "По избор: само поръчките с този имейл за фактуриране."
+
+#: includes/class-period-export.php:194 views/settings-page.php:81
+msgid "Customers"
+msgstr "Клиенти"
+
+#: includes/class-period-export.php:198
+msgid "Only customers who receive reports (the customer types in Settings)"
+msgstr "Само клиенти, които получават справки (типовете клиенти от Настройки)"
+
+#: includes/class-period-export.php:214
+msgid "You cannot export product codes."
+msgstr "Не можете да експортирате продуктови кодове."
+
+#. translators: %d: number of days.
+#: includes/class-period-export.php:310
+#, php-format
+msgid "Choose a start date before the end date, at most %d days apart."
+msgstr "Изберете начална дата преди крайната, най-много %d дни една от друга."
+
+#. translators: 1: first day, 2: last day. Used as a file name: keep it short, without spaces.
+#: includes/class-period-export.php:331
+#, php-format
+msgid "product-codes-%1$s-%2$s"
+msgstr "produktovi-kodove-%1$s-%2$s"
+
+#: includes/class-product-check.php:40
+msgid "No commodity code"
+msgstr "Няма код по КН"
+
+#: includes/class-product-check.php:41
+msgid "Commodity code is not 8 digits (CN8)"
+msgstr "Кодът по КН не е 8 цифри (КН8)"
+
+#: includes/class-product-check.php:42
+msgid "Invalid EAN / GTIN"
+msgstr "Невалиден EAN / GTIN"
+
+#: includes/class-product-check.php:43
+msgid "No SKU"
+msgstr "Няма SKU"
+
+#: includes/class-product-check.php:44
+msgid "No EAN / GTIN"
+msgstr "Няма EAN / GTIN"
+
+#: includes/class-product-check.php:210
+msgid "All problems"
+msgstr "Всички проблеми"
+
+#: includes/class-product-check.php:221
+msgid "You cannot download this list."
+msgstr "Не можете да свалите този списък."
+
+#: includes/class-product-check.php:230
+msgid "ID"
+msgstr "ID"
+
+#: includes/class-product-check.php:235 views/product-check.php:66
+msgid "Problems"
+msgstr "Проблеми"
+
+#. translators: %s: today's date. Used as a file name: keep it short, without spaces.
+#: includes/class-product-check.php:250
+#, php-format
+msgid "product-check-%s"
+msgstr "proverka-produkti-%s"
+
+#: includes/class-product-check.php:253
+msgid "The file could not be created. Please try again later."
+msgstr "Файлът не можа да бъде създаден. Опитайте отново по-късно."
 
 #: includes/class-product-codes-email.php:34
 msgid "Sends customers a spreadsheet with the product codes of their order (SKU, EAN, commodity code). Who receives it is set in WooCommerce → Order Codes Report."
@@ -154,7 +328,7 @@ msgstr "Продуктови кодове за поръчка #{order_number} о
 msgid "Product codes for order #{order_number}"
 msgstr "Продуктови кодове за поръчка #{order_number}"
 
-#: includes/class-product-codes-email.php:76
+#: includes/class-product-codes-email.php:76 views/emails/block/product-codes.php:42
 msgid "The attached file lists the same codes for your records."
 msgstr "В прикачения файл са същите кодове за вашата документация."
 
@@ -182,6 +356,18 @@ msgstr "Прикачване на файла и към"
 msgid "Other WooCommerce emails that carry the same file, for customers who receive reports. This works even when this email is turned off."
 msgstr "Други имейли на WooCommerce, които да носят същия файл, за клиентите, които получават справки. Работи дори когато този имейл е изключен."
 
+#: includes/class-product-unit.php:43 includes/class-product-unit.php:82
+msgid "Unit of measure"
+msgstr "Мерна единица"
+
+#: includes/class-product-unit.php:46
+msgid "Shown in the product codes report, for example pcs, kg, m or set. Leave empty for the default unit."
+msgstr "Показва се в справката с продуктови кодове, например бр., кг, м или к-т. Оставете празно за мярката по подразбиране."
+
+#: includes/class-product-unit.php:83
+msgid "Same as parent"
+msgstr "Като основния продукт"
+
 #. translators: %s: order number. Used as a file name: keep it short, without spaces.
 #: includes/class-report.php:54
 #, php-format
@@ -189,17 +375,37 @@ msgid "order-%s-codes"
 msgstr "poruchka-%s-kodove"
 
 #. translators: Spreadsheet sheet name, at most 31 characters.
-#: includes/class-report.php:88
+#: includes/class-report.php:125
 msgid "Order codes"
 msgstr "Кодове по поръчка"
 
-#: includes/class-settings.php:94 includes/class-settings.php:95 views/settings-page.php:23
+#: includes/class-settings.php:130
+msgid "pcs"
+msgstr "бр."
+
+#: includes/class-settings.php:139 includes/class-settings.php:140 includes/class-settings.php:199
 msgid "Order Codes Report"
 msgstr "Справка с кодове"
 
-#: includes/functions.php:36
+#: includes/class-settings.php:169 includes/functions.php:36
 msgid "Settings"
 msgstr "Настройки"
+
+#: includes/class-settings.php:170
+msgid "Product check"
+msgstr "Проверка на продуктите"
+
+#: includes/class-settings.php:171
+msgid "Export"
+msgstr "Експорт"
+
+#: includes/class-settings.php:212
+msgid "The commodity code, country of origin and customs description fields need WooCommerce 11.3 or newer. Until you update WooCommerce, those columns stay empty."
+msgstr "Полетата за код на стоката, държава на произход и митническо описание изискват WooCommerce 11.3 или по-нов. Докато не обновите WooCommerce, тези колони остават празни."
+
+#: includes/class-settings.php:244
+msgid "Guests (orders without an account)"
+msgstr "Гости (поръчки без профил)"
 
 #: includes/functions.php:56
 msgid "Documentation"
@@ -215,125 +421,197 @@ msgstr "Докладвай проблем"
 msgid "Order Codes Report needs WooCommerce 11.3 or newer for the commodity code, country of origin and customs description. You have WooCommerce %s: until you update, those columns stay empty."
 msgstr "Справката с кодове изисква WooCommerce 11.3 или по-нов за кода на стоката, държавата на произход и митническото описание. Имате WooCommerce %s: докато не обновите, тези колони остават празни."
 
-#. translators: %s: order number.
-#: views/emails/plain/product-codes.php:22 views/emails/product-codes.php:37
-#, php-format
-msgid "Here are the product codes for order #%s."
-msgstr "Ето продуктовите кодове за поръчка #%s."
-
 #. translators: %s: customer first name.
-#: views/emails/product-codes.php:28
+#: views/emails/block/product-codes.php:26 views/emails/product-codes.php:26
 #, php-format
 msgid "Hi %s,"
 msgstr "Здравейте, %s,"
 
-#: views/emails/product-codes.php:30
+#. translators: %s: order number.
+#: views/emails/block/product-codes.php:33 views/emails/plain/product-codes.php:23 views/emails/product-codes.php:35
+#, php-format
+msgid "Here are the product codes for order #%s."
+msgstr "Ето продуктовите кодове за поръчка #%s."
+
+#: views/emails/codes-table.php:40
+msgid "Download the product codes file"
+msgstr "Свали файла с продуктовите кодове"
+
+#: views/emails/plain/product-codes.php:34
+msgid "Download the product codes file:"
+msgstr "Свалете файла с продуктовите кодове:"
+
+#: views/emails/product-codes.php:28
 msgid "Hi,"
 msgstr "Здравейте,"
 
-#: views/settings-page.php:26
-msgid "The commodity code, country of origin and customs description fields need WooCommerce 11.3 or newer. Until you update WooCommerce, those columns stay empty."
-msgstr "Полетата за код на стоката, държава на произход и митническо описание изискват WooCommerce 11.3 или по-нов. Докато не обновите WooCommerce, тези колони остават празни."
+#. translators: %d: number of products.
+#: views/product-check.php:37
+#, php-format
+msgid "Checks the %d product and variation customers can buy. Variations use the parent product's value when they have none."
+msgid_plural "Checks the %d products and variations customers can buy. Variations use the parent product's value when they have none."
+msgstr[0] "Проверява %d продукт или вариация, които клиентите могат да купят. Вариациите ползват стойността на основния продукт, когато нямат своя."
+msgstr[1] "Проверява %d продукта и вариации, които клиентите могат да купят. Вариациите ползват стойността на основния продукт, когато нямат своя."
 
-#: views/settings-page.php:28
+#: views/product-check.php:56
+msgid "No products with this problem."
+msgstr "Няма продукти с този проблем."
+
+#: views/product-check.php:58
+msgid "Download this list"
+msgstr "Свали този списък"
+
+#: views/settings-page.php:22
 msgid "Give customers a spreadsheet of the product codes in each order. The codes come from the product fields WooCommerce already has: SKU, GTIN/EAN, MPN and, under Shipping → Customs, the commodity code, country of origin and customs description."
 msgstr "Дайте на клиентите таблица с продуктовите кодове във всяка поръчка. Кодовете идват от полетата, които WooCommerce вече има: SKU, GTIN/EAN, MPN, а в „Доставка → Митници“ – кода на стоката, държавата на произход и митническото описание."
 
-#: views/settings-page.php:29
+#: views/settings-page.php:23
 msgid "Each order keeps the codes it was placed with, so later catalog changes do not change old reports."
 msgstr "Всяка поръчка пази кодовете към момента на създаването си, така че по-късни промени в каталога не променят старите справки."
 
-#: views/settings-page.php:37
+#: views/settings-page.php:29
+msgid "File"
+msgstr "Файл"
+
+#: views/settings-page.php:32
 msgid "File format"
 msgstr "Формат на файла"
 
-#: views/settings-page.php:42
+#: views/settings-page.php:37
 msgid "Excel (XLSX): codes stay text, leading zeros are kept"
 msgstr "Excel (XLSX): кодовете остават текст и водещите нули се запазват"
 
-#: views/settings-page.php:46
+#: views/settings-page.php:41
 msgid "CSV"
 msgstr "CSV"
 
-#: views/settings-page.php:49
+#: views/settings-page.php:44
 msgid "XLSX needs the PHP zip extension, which this server does not have. Reports are sent as CSV."
 msgstr "XLSX изисква PHP разширението zip, което липсва на този сървър. Справките се изпращат като CSV."
 
-#: views/settings-page.php:55
+#: views/settings-page.php:50
 msgid "CSV delimiter"
 msgstr "Разделител в CSV"
 
-#: views/settings-page.php:58
+#: views/settings-page.php:53
 msgid "Semicolon (;), for Excel with European settings"
 msgstr "Точка и запетая (;), за Excel с европейски настройки"
 
-#: views/settings-page.php:59
+#: views/settings-page.php:54
 msgid "Comma (,)"
 msgstr "Запетая (,)"
 
-#: views/settings-page.php:64
+#: views/settings-page.php:59
 msgid "Columns"
 msgstr "Колони"
 
-#: views/settings-page.php:73
-msgid "When no column is ticked, the default columns are used."
-msgstr "Ако не е избрана нито една колона, се използват колоните по подразбиране."
+#: views/settings-page.php:69
+msgid "When no column is ticked, the default columns are used. Files with several orders always start with the order number and date. Amounts are after discounts; for partly refunded lines they cover the quantity that was kept."
+msgstr "Ако не е отметната нито една колона, се използват колоните по подразбиране. Файловете с няколко поръчки винаги започват с номера и датата на поръчката. Сумите са след отстъпките; при частично възстановени редове те са за запазеното количество."
 
-#: views/settings-page.php:78
+#: views/settings-page.php:73
+msgid "Default unit of measure"
+msgstr "Мерна единица по подразбиране"
+
+#: views/settings-page.php:76
+msgid "For products without their own unit (Product data → Shipping → Unit of measure)."
+msgstr "За продукти без своя мярка (Данни за продукта → Доставка → Мерна единица)."
+
+#: views/settings-page.php:84
 msgid "Who receives reports"
 msgstr "Кой получава справки"
 
-#: views/settings-page.php:83
-msgid "Every customer, guests included"
-msgstr "Всички клиенти, включително гости"
+#: views/settings-page.php:89
+msgid "Every customer"
+msgstr "Всеки клиент"
 
-#: views/settings-page.php:87
-msgid "Only customers with one of these roles (for example, your B2B role):"
-msgstr "Само клиенти с някоя от тези роли (например вашата B2B роля):"
+#: views/settings-page.php:93
+msgid "Only these customer types:"
+msgstr "Само тези типове клиенти:"
 
-#: views/settings-page.php:99
-msgid "Only customers I allow one by one"
-msgstr "Само клиентите, които разреша поотделно"
+#: views/settings-page.php:107
+msgid "Business customers"
+msgstr "Бизнес клиенти"
 
-#: views/settings-page.php:105
-msgid "And only for orders with a company name in the billing details"
-msgstr "И само за поръчки с име на фирма в данните за фактуриране"
-
-#. translators: %s: link to the Users screen.
-#: views/settings-page.php:112
-#, php-format
-msgid "To always or never send reports to a single customer, whatever these rules say, open the customer in %s (the \"Product codes report\" field), or select customers in the list and use the bulk actions."
-msgstr "За да изпращате винаги или никога справки на конкретен клиент, независимо от тези правила, отворете клиента в %s (полето „Справка с продуктови кодове“) или изберете клиенти в списъка и използвайте груповите действия."
+#: views/settings-page.php:111
+msgid "Only orders from businesses"
+msgstr "Само поръчки от фирми"
 
 #: views/settings-page.php:113
+msgid "An order is from a business when it has a company name in the billing details, or a value in one of the fields below."
+msgstr "Поръчката е от фирма, когато има име на фирма в данните за фактуриране или стойност в някое от полетата по-долу."
+
+#: views/settings-page.php:115
+msgid "Order fields with a business ID (VAT number, company ID)"
+msgstr "Полета на поръчката с фирмен номер (ДДС номер, ЕИК)"
+
+#: views/settings-page.php:118
+msgid "Order meta keys, separated by commas, as your checkout or invoicing plugin stores them. Optional."
+msgstr "Мета ключове на поръчката, разделени със запетаи, както ги пази вашият плъгин за плащане или фактуриране. По избор."
+
+#: views/settings-page.php:122
+msgid "Exceptions"
+msgstr "Изключения"
+
+#. translators: %s: link to the Users screen.
+#: views/settings-page.php:128
+#, php-format
+msgid "A single customer can still be set to always or never receive reports, whatever these rules say: open the customer in %s (the \"Product codes report\" field), or select customers there and use the bulk actions."
+msgstr "Отделен клиент все пак може да получава справки винаги или никога, каквито и да са тези правила: отворете клиента в %s (полето „Справка с продуктови кодове“) или изберете клиенти там и използвайте груповите действия."
+
+#: views/settings-page.php:129
 msgid "Users"
 msgstr "Потребители"
 
-#: views/settings-page.php:120
+#: views/settings-page.php:137
+msgid "Delivery"
+msgstr "Доставяне"
+
+#: views/settings-page.php:140
 msgid "Emails"
 msgstr "Имейли"
 
-#: views/settings-page.php:124
+#: views/settings-page.php:144
 msgid "The \"Product codes\" email is on."
 msgstr "Имейлът „Продуктови кодове“ е включен."
 
-#: views/settings-page.php:126
+#: views/settings-page.php:146
 msgid "The \"Product codes\" email is off."
 msgstr "Имейлът „Продуктови кодове“ е изключен."
 
-#: views/settings-page.php:128
+#: views/settings-page.php:148
 msgid "Manage it in WooCommerce → Settings → Emails"
 msgstr "Управлявайте го в WooCommerce → Настройки → Имейли"
 
-#: views/settings-page.php:130
+#: views/settings-page.php:150
 msgid "There you turn it on, choose when it is sent, edit its subject and text, and pick other WooCommerce emails that should carry the file too."
 msgstr "Там го включвате, избирате кога да се изпраща, редактирате темата и текста и избирате други имейли на WooCommerce, които също да носят файла."
 
-#: views/settings-page.php:134
+#: views/settings-page.php:154
 msgid "My Account"
 msgstr "Моят профил"
 
-#: views/settings-page.php:138
-msgid "Let customers download the report of their paid orders from My Account"
-msgstr "Клиентите могат да изтеглят справката за платените си поръчки от „Моят профил“"
+#: views/settings-page.php:158
+msgid "Let customers download reports in My Account: for each paid order, and for a period on the \"Product codes\" page"
+msgstr "Клиентите свалят справки от „Моят профил“: за всяка платена поръчка и за период от страницата „Продуктови кодове“"
+
+#: views/settings-page.php:163
+msgid "Download link in emails"
+msgstr "Линк за сваляне в имейлите"
+
+#: views/settings-page.php:167
+msgid "Add a download link to the \"Product codes\" email that works without signing in"
+msgstr "Добавяй линк за сваляне в имейла „Продуктови кодове“, който работи без вход в профил"
+
+#: views/settings-page.php:170
+msgid "The link works for"
+msgstr "Линкът работи"
+
+#: views/settings-page.php:172
+msgid "days"
+msgstr "дни"
+
+#: views/settings-page.php:174
+msgid "Off by default. Useful for guest orders. Anyone who has the email can use the link until it expires."
+msgstr "По подразбиране е изключено. Полезно за поръчки от гости. Всеки, който има имейла, може да ползва линка, докато не изтече."
 

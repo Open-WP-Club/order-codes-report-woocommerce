@@ -45,6 +45,20 @@ final class Emails {
 	}
 
 	/**
+	 * Opt the "Product codes" email in to the WooCommerce block email editor.
+	 *
+	 * @param mixed $email_ids Email IDs the editor handles.
+	 * @return mixed
+	 */
+	public static function register_for_block_editor( $email_ids ) {
+		if ( is_array( $email_ids ) ) {
+			$email_ids[] = Email_Options::ID;
+		}
+
+		return $email_ids;
+	}
+
+	/**
 	 * Add the report to the other WooCommerce emails chosen in the "Product codes" email settings.
 	 * The "Product codes" email adds its own file (see Product_Codes_Email::get_attachments()).
 	 *

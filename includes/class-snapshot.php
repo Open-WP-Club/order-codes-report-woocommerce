@@ -10,7 +10,11 @@ namespace OpenWPClub\OrderCodesReport;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Copies the product codes into each order line, so a later catalog change does not rewrite old reports.
+ * Copies the product codes into each order line, so a later catalog change does not rewrite old reports,
+ * and builds the report lines of an order.
+ *
+ * @phpstan-type Codes array{sku: string, gtin: string, mpn: string, commodity_code: string, country_of_origin: string, customs_description: string, unit: string, weight: string}
+ * @phpstan-type Line array<string, string>
  */
 final class Snapshot {
 
@@ -20,9 +24,9 @@ final class Snapshot {
 	public const META_KEY = '_ocrw_codes';
 
 	/**
-	 * The code fields, in the order they are stored.
+	 * The stored fields. "weight" is the weight of one unit.
 	 */
-	public const FIELDS = array( 'sku', 'gtin', 'mpn', 'commodity_code', 'country_of_origin', 'customs_description' );
+	public const FIELDS = array( 'sku', 'gtin', 'mpn', 'commodity_code', 'country_of_origin', 'customs_description', 'unit', 'weight' );
 
 	/**
 	 * Store the codes on every line of a new order.
@@ -56,29 +60,48 @@ final class Snapshot {
 
 	/**
 	 * The report lines of an order: one per product line still in the order after refunds.
+	 * Amounts are the line amounts after discounts; a partly refunded line keeps the share of its remaining quantity.
 	 *
 	 * @param \WC_Order $order The order.
-	 * @return list<array{name: string, quantity: string, sku: string, gtin: string, mpn: string, commodity_code: string, country_of_origin: string, customs_description: string}>
+	 * @return list<Line>
 	 */
 	public static function lines( \WC_Order $order ): array {
-		$lines = array();
+		$lines        = array();
+		$decimals     = (int) wc_get_price_decimals();
+		$default_unit = Settings::default_unit( Settings::get() );
+		$created      = $order->get_date_created();
 
 		foreach ( $order->get_items() as $item_id => $item ) {
 			if ( ! $item instanceof \WC_Order_Item_Product ) {
 				continue;
 			}
 
-			$quantity = (float) $item->get_quantity() + (float) $order->get_qty_refunded_for_item( (int) $item_id );
-			if ( $quantity <= 0 ) {
+			$ordered  = (float) $item->get_quantity();
+			$quantity = $ordered + (float) $order->get_qty_refunded_for_item( (int) $item_id );
+			if ( $quantity <= 0 || $ordered <= 0 ) {
 				continue;
 			}
 
+			$codes = self::item_codes( $item );
+			$share = $quantity / $ordered;
+			$total = (float) $item->get_total() * $share;
+			$tax   = (float) $item->get_total_tax() * $share;
+
 			$lines[] = array_merge(
+				$codes,
 				array(
-					'name'     => (string) $item->get_name(),
-					'quantity' => self::format_quantity( $quantity ),
-				),
-				self::item_codes( $item )
+					'order_number'    => (string) $order->get_order_number(),
+					'order_date'      => null === $created ? '' : $created->date_i18n( 'Y-m-d' ),
+					'name'            => (string) $item->get_name(),
+					'unit'            => '' !== $codes['unit'] ? $codes['unit'] : $default_unit,
+					'quantity'        => self::format_number( $quantity, 4 ),
+					'weight'          => '' === $codes['weight'] ? '' : self::format_number( (float) $codes['weight'] * $quantity, 3 ),
+					'unit_price'      => self::format_money( (float) $item->get_total() / $ordered, $decimals ),
+					'line_total'      => self::format_money( $total, $decimals ),
+					'vat'             => self::format_money( $tax, $decimals ),
+					'line_total_incl' => self::format_money( $total + $tax, $decimals ),
+					'currency'        => (string) $order->get_currency(),
+				)
 			);
 		}
 
@@ -89,7 +112,7 @@ final class Snapshot {
 	 * The codes stored on a line, storing them first when the line has none yet.
 	 *
 	 * @param \WC_Order_Item_Product $item Order line.
-	 * @return array{sku: string, gtin: string, mpn: string, commodity_code: string, country_of_origin: string, customs_description: string}
+	 * @return Codes
 	 */
 	public static function item_codes( \WC_Order_Item_Product $item ): array {
 		$stored = $item->get_meta( self::META_KEY, true );
@@ -113,10 +136,10 @@ final class Snapshot {
 	 * Read the codes of a product. A variation falls back to its parent product for empty values.
 	 *
 	 * @param \WC_Product|null $product The product.
-	 * @return array{sku: string, gtin: string, mpn: string, commodity_code: string, country_of_origin: string, customs_description: string}
+	 * @return Codes
 	 */
 	public static function from_product( ?\WC_Product $product ): array {
-		$codes = array_fill_keys( self::FIELDS, '' );
+		$codes = self::normalize( array() );
 		if ( null === $product ) {
 			return $codes;
 		}
@@ -127,19 +150,10 @@ final class Snapshot {
 			$parent         = $parent_product instanceof \WC_Product ? $parent_product : null;
 		}
 
-		$getters = array(
-			'sku'                 => 'get_sku',
-			'gtin'                => 'get_global_unique_id',
-			'mpn'                 => 'get_mpn',
-			'commodity_code'      => 'get_customs_commodity_code',
-			'country_of_origin'   => 'get_customs_country_of_origin',
-			'customs_description' => 'get_customs_description',
-		);
-
-		foreach ( $getters as $field => $getter ) {
-			$value = self::read( $product, $getter );
+		foreach ( self::FIELDS as $field ) {
+			$value = self::read( $product, $field );
 			if ( '' === $value && null !== $parent ) {
-				$value = self::read( $parent, $getter );
+				$value = self::read( $parent, $field );
 			}
 			$codes[ $field ] = $value;
 		}
@@ -158,10 +172,10 @@ final class Snapshot {
 	}
 
 	/**
-	 * Keep the known fields as strings.
+	 * Keep the known fields as strings. Lines stored by older versions get the new fields empty.
 	 *
 	 * @param array<mixed> $codes Raw codes.
-	 * @return array{sku: string, gtin: string, mpn: string, commodity_code: string, country_of_origin: string, customs_description: string}
+	 * @return Codes
 	 */
 	public static function normalize( array $codes ): array {
 		$normalized = array();
@@ -170,17 +184,29 @@ final class Snapshot {
 			$normalized[ $field ] = is_scalar( $value ) ? trim( (string) $value ) : '';
 		}
 
-		/** @var array{sku: string, gtin: string, mpn: string, commodity_code: string, country_of_origin: string, customs_description: string} $normalized */
+		/** @var Codes $normalized */
 		return $normalized;
 	}
 
 	/**
-	 * Call a product getter the installed WooCommerce version may not have.
+	 * Read one field of a product, whatever WooCommerce version is installed.
 	 *
 	 * @param \WC_Product $product The product.
-	 * @param string      $getter  Method name.
+	 * @param string      $field   Field name.
 	 */
-	private static function read( \WC_Product $product, string $getter ): string {
+	private static function read( \WC_Product $product, string $field ): string {
+		if ( 'unit' === $field ) {
+			return Product_Unit::of( $product );
+		}
+
+		$getter = match ( $field ) {
+			'gtin'                => 'get_global_unique_id',
+			'commodity_code'      => 'get_customs_commodity_code',
+			'country_of_origin'   => 'get_customs_country_of_origin',
+			'customs_description' => 'get_customs_description',
+			default               => 'get_' . $field,
+		};
+
 		if ( ! is_callable( array( $product, $getter ) ) ) {
 			return '';
 		}
@@ -191,15 +217,24 @@ final class Snapshot {
 	}
 
 	/**
-	 * Show whole quantities without decimals.
+	 * A number without trailing zeros: 3, 1.25.
 	 *
-	 * @param float $quantity Quantity.
+	 * @param float $value     Number.
+	 * @param int   $precision Decimals kept at most.
 	 */
-	private static function format_quantity( float $quantity ): string {
-		if ( floor( $quantity ) === $quantity ) {
-			return (string) (int) $quantity;
-		}
+	private static function format_number( float $value, int $precision ): string {
+		$formatted = rtrim( rtrim( number_format( $value, $precision, '.', '' ), '0' ), '.' );
 
-		return rtrim( rtrim( number_format( $quantity, 4, '.', '' ), '0' ), '.' );
+		return '-0' === $formatted ? '0' : $formatted;
+	}
+
+	/**
+	 * A money amount with the shop's decimals and a dot: 12.50.
+	 *
+	 * @param float $value    Amount.
+	 * @param int   $decimals Decimals.
+	 */
+	private static function format_money( float $value, int $decimals ): string {
+		return number_format( round( $value, $decimals ), $decimals, '.', '' );
 	}
 }

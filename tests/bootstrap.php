@@ -14,7 +14,9 @@ require_once $autoloader;
 if ( ! defined( 'ABSPATH' ) ) {
 	define( 'ABSPATH', '/tmp/wordpress/' );
 }
-define( 'OCRW_VERSION', '0.1.0' );
+define( 'OCRW_VERSION', '0.3.0' );
+define( 'DAY_IN_SECONDS', 86400 );
+define( 'ARRAY_A', 'ARRAY_A' );
 define( 'OCRW_FILE', dirname( __DIR__ ) . '/order-codes-report-woocommerce.php' );
 define( 'OCRW_DIR', dirname( __DIR__ ) . '/' );
 define( 'OCRW_URL', 'https://example.com/wp-content/plugins/order-codes-report-woocommerce/' );
@@ -46,6 +48,13 @@ class WC_Product {
 		return $this->props['gtin'] ?? '';
 	}
 
+	public function get_weight() {
+		return $this->props['weight'] ?? '';
+	}
+
+	public function get_meta( string $key, bool $single = true ) {
+		return '_ocrw_unit' === $key ? ( $this->props['unit'] ?? '' ) : '';
+	}
 }
 
 /**
@@ -81,8 +90,18 @@ class WC_Order_Item_Product {
 	public function __construct(
 		public string $name = 'Balloon',
 		public float $quantity = 1,
-		public ?WC_Product $product = null
+		public ?WC_Product $product = null,
+		public float $total = 0,
+		public float $total_tax = 0
 	) {}
+
+	public function get_total(): float {
+		return $this->total;
+	}
+
+	public function get_total_tax(): float {
+		return $this->total_tax;
+	}
 
 	public function get_name(): string {
 		return $this->name;
@@ -124,8 +143,26 @@ class WC_Order {
 		public string $status = 'completed',
 		public array $refunded = array(),
 		public int $id = 1042,
-		public string $billing_company = ''
+		public string $billing_company = '',
+		public array $meta = array(),
+		public string $order_key = 'test'
 	) {}
+
+	public function get_meta( string $key, bool $single = true ) {
+		return $this->meta[ $key ] ?? '';
+	}
+
+	public function get_currency(): string {
+		return 'EUR';
+	}
+
+	public function get_date_created() {
+		return null;
+	}
+
+	public function get_order_key(): string {
+		return $this->order_key;
+	}
 
 	public function get_billing_company(): string {
 		return $this->billing_company;
@@ -161,9 +198,13 @@ class WC_Order {
  */
 class WP_User {
 	/** @param list<string> $roles */
-	public function __construct( public array $roles = array() ) {}
+	public function __construct( public array $roles = array(), public int $ID = 0 ) {}
+
+	public function exists(): bool {
+		return $this->ID > 0;
+	}
 }
 
-foreach ( array( 'columns', 'settings', 'snapshot', 'spreadsheet', 'report', 'access', 'customer-access', 'email-options', 'download', 'emails', 'account' ) as $ocrw_class ) {
+foreach ( array( 'columns', 'settings', 'snapshot', 'spreadsheet', 'report', 'access', 'customer-access', 'email-options', 'download', 'emails', 'account', 'product-unit', 'product-check', 'period-export', 'bulk-download', 'guest-link' ) as $ocrw_class ) {
 	require_once OCRW_DIR . 'includes/class-' . $ocrw_class . '.php';
 }

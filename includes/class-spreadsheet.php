@@ -45,9 +45,10 @@ final class Spreadsheet {
 	 * @param list<list<string>> $rows       Rows of cells.
 	 * @param string             $path       File to write.
 	 * @param string             $sheet_name Sheet title.
-	 * @param list<int>          $numeric_columns    Indexes of columns whose body cells are numbers.
+	 * @param list<int>          $numeric_columns Indexes of columns whose body cells are numbers.
+	 * @param list<int>          $money_columns   Indexes of numeric columns shown with two decimals.
 	 */
-	public static function xlsx( array $rows, string $path, string $sheet_name = 'Sheet1', array $numeric_columns = array() ): bool {
+	public static function xlsx( array $rows, string $path, string $sheet_name = 'Sheet1', array $numeric_columns = array(), array $money_columns = array() ): bool {
 		if ( ! class_exists( \ZipArchive::class ) ) {
 			return false;
 		}
@@ -62,7 +63,7 @@ final class Spreadsheet {
 		$zip->addFromString( 'xl/workbook.xml', self::workbook( $sheet_name ) );
 		$zip->addFromString( 'xl/_rels/workbook.xml.rels', self::workbook_rels() );
 		$zip->addFromString( 'xl/styles.xml', self::styles() );
-		$zip->addFromString( 'xl/worksheets/sheet1.xml', self::sheet( $rows, $numeric_columns ) );
+		$zip->addFromString( 'xl/worksheets/sheet1.xml', self::sheet( $rows, $numeric_columns, $money_columns ) );
 
 		return $zip->close();
 	}
@@ -99,8 +100,9 @@ final class Spreadsheet {
 	 *
 	 * @param list<list<string>> $rows    Rows of cells.
 	 * @param list<int>          $numeric_columns Indexes of numeric columns.
+	 * @param list<int>          $money_columns   Indexes of numeric columns shown with two decimals.
 	 */
-	private static function sheet( array $rows, array $numeric_columns ): string {
+	private static function sheet( array $rows, array $numeric_columns, array $money_columns ): string {
 		$xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
 			. '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
 			. '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>'
@@ -112,7 +114,8 @@ final class Spreadsheet {
 			foreach ( array_values( $row ) as $column_index => $value ) {
 				$reference = self::column_letter( $column_index ) . $row_number;
 				if ( $row_index > 0 && in_array( $column_index, $numeric_columns, true ) && is_numeric( $value ) ) {
-					$xml .= '<c r="' . $reference . '"><v>' . $value . '</v></c>';
+					$number_style = in_array( $column_index, $money_columns, true ) ? ' s="3"' : '';
+					$xml         .= '<c r="' . $reference . '"' . $number_style . '><v>' . $value . '</v></c>';
 					continue;
 				}
 				$style = 0 === $row_index ? '1' : '2';
@@ -195,10 +198,11 @@ final class Spreadsheet {
 			. '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>'
 			. '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
 			. '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-			. '<cellXfs count="3">'
+			. '<cellXfs count="4">'
 			. '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
 			. '<xf numFmtId="49" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/>'
 			. '<xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
+			. '<xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>'
 			. '</cellXfs>'
 			. '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
 			. '</styleSheet>';

@@ -32,8 +32,13 @@ Bug reports help most with the WordPress, WooCommerce and plugin versions, the s
 | `includes/class-download.php` | The signed `admin-post.php` download link. |
 | `includes/class-emails.php` | Registers the email, attaches the file to other emails, the order action. |
 | `includes/class-account.php` | Buttons in My Account and the order edit screen. |
-| `views/settings-page.php` | Settings screen template. |
-| `views/emails/` | Email templates (HTML and plain); themes override them in `woocommerce/emails/`. |
+| `includes/class-product-unit.php` | The Unit of measure field of products and variations. |
+| `includes/class-product-check.php` | The Product check tab: missing codes, CN8 length, EAN check digit. |
+| `includes/class-period-export.php` | Period reports: My Account → Product codes and the Export tab. |
+| `includes/class-bulk-download.php` | The "Download product codes" bulk action of the orders list (HPOS and posts). |
+| `includes/class-guest-link.php` | Optional signed download links for the email, off by default. |
+| `views/settings-page.php`, `views/product-check.php` | Templates of the Settings and Product check tabs. |
+| `views/emails/` | Email templates (HTML, plain, the shared codes table, and the block email editor template in `block/`); themes override them in `woocommerce/emails/`. |
 
 ## Tests
 
@@ -46,6 +51,19 @@ every shipped file on PHP 8.2.
 ```bash
 composer install
 composer test
+```
+
+The integration tests run the plugin in WordPress with the real WooCommerce,
+in [WordPress Playground](https://github.com/WordPress/wordpress-playground)
+(`tests/e2e/`). They check reports, emails, the access rules, the Product
+check and the downloads over HTTP. Node 22+ is needed; the first run downloads
+WordPress and WooCommerce. CI runs them twice: with orders in posts and in
+WooCommerce's own tables (HPOS).
+
+```bash
+npm install
+npm run test:e2e
+OCRW_E2E_HPOS=yes npm run test:e2e
 ```
 
 ## Translations

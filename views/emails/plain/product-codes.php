@@ -10,6 +10,7 @@
  * @var list<list<string>> $rows               Header row, then one row per product.
  * @var string             $email_heading
  * @var string             $additional_content
+ * @var string             $guest_url          Download link, or empty when the feature is off.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -27,6 +28,10 @@ foreach ( array_slice( $rows, 1 ) as $ocrw_row ) {
 		echo esc_html( ( $ocrw_header[ $ocrw_index ] ?? '' ) . ': ' . $ocrw_cell ) . "\n";
 	}
 	echo "\n";
+}
+
+if ( '' !== $guest_url ) {
+	echo esc_html__( 'Download the product codes file:', 'order-codes-report-woocommerce' ) . "\n" . esc_url_raw( $guest_url ) . "\n\n";
 }
 
 if ( $additional_content ) {

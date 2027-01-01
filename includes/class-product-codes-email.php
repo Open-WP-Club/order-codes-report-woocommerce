@@ -233,10 +233,29 @@ class Product_Codes_Email extends \WC_Email {
 	}
 
 	/**
+	 * The content that replaces the email content placeholder of the block email editor: the codes table.
+	 *
+	 * @return string
+	 */
+	public function get_block_editor_email_template_content() {
+		$args = $this->template_args( false );
+
+		return wc_get_template_html(
+			'emails/codes-table.php',
+			array(
+				'rows'      => $args['rows'],
+				'guest_url' => $args['guest_url'],
+			),
+			'',
+			$this->template_base
+		);
+	}
+
+	/**
 	 * Variables for the templates.
 	 *
 	 * @param bool $plain_text Whether this is the plain text version.
-	 * @return array<string, mixed>
+	 * @return array{order: \WC_Order|null, rows: list<list<string>>, email_heading: string, additional_content: string, sent_to_admin: bool, plain_text: bool, email: self, sent_by_manager: bool, guest_url: string}
 	 */
 	private function template_args( bool $plain_text ): array {
 		$order = $this->object instanceof \WC_Order ? $this->object : null;
@@ -250,6 +269,7 @@ class Product_Codes_Email extends \WC_Email {
 			'plain_text'         => $plain_text,
 			'email'              => $this,
 			'sent_by_manager'    => $this->sent_by_manager,
+			'guest_url'          => null === $order ? '' : Guest_Link::url( $order ),
 		);
 	}
 }

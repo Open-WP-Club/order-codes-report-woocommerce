@@ -80,3 +80,16 @@ function ocrw_old_woocommerce_notice(): void {
 		)
 	);
 }
+
+/**
+ * Rebuild the rewrite rules once after the plugin is installed or updated, so the My Account
+ * "Product codes" page works without saving the permalinks by hand.
+ */
+function ocrw_maybe_flush_rewrite_rules(): void {
+	if ( get_option( 'ocrw_version' ) === OCRW_VERSION ) {
+		return;
+	}
+
+	flush_rewrite_rules( false );
+	update_option( 'ocrw_version', OCRW_VERSION, false );
+}

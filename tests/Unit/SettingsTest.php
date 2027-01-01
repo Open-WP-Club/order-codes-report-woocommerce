@@ -33,38 +33,57 @@ final class SettingsTest extends TestCase {
 		$this->assertSame( array( 'sku', 'commodity_code', 'quantity' ), $settings['columns'] );
 	}
 
-	public function test_the_form_with_nothing_ticked_clears_roles_and_checkboxes(): void {
-		$settings = Settings::sanitize( array( 'submitted' => '1', 'require_company' => '1' ) );
-		$cleared  = Settings::sanitize( array( 'submitted' => '1' ) );
+	public function test_the_form_with_nothing_ticked_clears_types_and_checkboxes(): void {
+		$ticked  = Settings::sanitize( array( 'submitted' => '1', 'business_only' => '1', 'guest_links' => '1' ) );
+		$cleared = Settings::sanitize( array( 'submitted' => '1' ) );
 
-		$this->assertTrue( $settings['require_company'] );
-		$this->assertFalse( $cleared['require_company'] );
-		$this->assertSame( array(), $cleared['roles'] );
-		$settings = $cleared;
-		$this->assertFalse( $settings['my_account'] );
-		$this->assertArrayNotHasKey( 'submitted', $settings );
+		$this->assertTrue( $ticked['business_only'] );
+		$this->assertTrue( $ticked['guest_links'] );
+		$this->assertFalse( $cleared['business_only'] );
+		$this->assertFalse( $cleared['guest_links'] );
+		$this->assertFalse( $cleared['my_account'] );
+		$this->assertSame( array(), $cleared['customer_types'] );
+		$this->assertArrayNotHasKey( 'submitted', $cleared );
 	}
 
-	public function test_stored_values_are_kept(): void {
+	public function test_guest_links_are_off_by_default(): void {
+		$this->assertFalse( Settings::defaults()['guest_links'] );
+		$this->assertFalse( Settings::get()['guest_links'] );
+	}
+
+	public function test_link_days_stay_between_one_and_365(): void {
+		$this->assertSame( 1, Settings::sanitize( array( 'guest_link_days' => '0' ) )['guest_link_days'] );
+		$this->assertSame( 365, Settings::sanitize( array( 'guest_link_days' => '9999' ) )['guest_link_days'] );
+		$this->assertSame( 14, Settings::sanitize( array( 'guest_link_days' => '14' ) )['guest_link_days'] );
+	}
+
+	public function test_settings_of_version_0_2_become_customer_types(): void {
 		$this->options['ocrw_settings'] = array(
-			'audience'   => 'allowed',
-			'my_account' => false,
+			'audience'        => 'roles',
+			'roles'           => array( 'wholesale' ),
+			'require_company' => true,
+			'my_account'      => false,
 		);
 
 		$settings = Settings::get();
 
-		$this->assertSame( 'allowed', $settings['audience'] );
+		$this->assertSame( 'types', $settings['audience'] );
+		$this->assertSame( array( 'wholesale' ), $settings['customer_types'] );
+		$this->assertTrue( $settings['business_only'] );
 		$this->assertFalse( $settings['my_account'] );
+		$this->assertSame( 'types', Settings::sanitize( array( 'audience' => 'allowed' ) )['audience'], 'Customers chosen one by one keep only their exceptions.' );
 	}
 
-	public function test_roles_are_cleaned(): void {
+	public function test_types_and_business_fields_are_cleaned(): void {
 		$settings = Settings::sanitize(
 			array(
-				'roles' => array( 'B2B Customer', '<b>x</b>', 'B2B Customer' ),
+				'customer_types'  => array( 'B2B Customer', '<b>x</b>', 'B2B Customer' ),
+				'business_fields' => "_billing_vat_number, _billing_eik\n bad key!",
 			)
 		);
 
-		$this->assertSame( array( 'b2bcustomer', 'bxb' ), $settings['roles'] );
+		$this->assertSame( array( 'b2bcustomer', 'bxb' ), $settings['customer_types'] );
+		$this->assertSame( array( '_billing_vat_number', '_billing_eik', 'bad', 'key' ), $settings['business_fields'] );
 	}
 
 	public function test_account_emails_are_not_offered(): void {

@@ -66,3 +66,31 @@ jobs:
         run: |
           find order-codes-report-woocommerce.php uninstall.php includes views -name '*.php' -print0 \
             | xargs -0 -n1 php -l
+
+  integration:
+    runs-on: ubuntu-latest
+    # The plugin in WordPress with the real WooCommerce (WordPress Playground):
+    # reports, emails, access rules, downloads over HTTP. Once with orders in
+    # posts, once with orders in WooCommerce's own tables (HPOS).
+    name: Integration (WooCommerce, ${{ matrix.storage }})
+    strategy:
+      fail-fast: false
+      matrix:
+        storage: [posts, hpos]
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Run integration tests
+        env:
+          OCRW_E2E_HPOS: ${{ matrix.storage == 'hpos' && 'yes' || 'no' }}
+        run: npm run test:e2e

@@ -10,15 +10,13 @@
  * @var list<list<string>> $rows               Header row, then one row per product.
  * @var string             $email_heading
  * @var string             $additional_content
+ * @var string             $guest_url          Download link, or empty when the feature is off.
  * @var WC_Email           $email
  */
 
 defined( 'ABSPATH' ) || exit;
 
 do_action( 'woocommerce_email_header', $email_heading, $email ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce's own email hook.
-
-$ocrw_header = $rows[0] ?? array();
-$ocrw_body   = array_slice( $rows, 1 );
 ?>
 
 <p>
@@ -38,26 +36,17 @@ $ocrw_body   = array_slice( $rows, 1 );
 	?>
 </p>
 
-<?php if ( array() !== $ocrw_body ) : ?>
-	<table class="td" cellspacing="0" cellpadding="6" border="1" style="width: 100%; margin-bottom: 24px;">
-		<thead>
-			<tr>
-				<?php foreach ( $ocrw_header as $ocrw_label ) : ?>
-					<th class="td" scope="col" style="text-align: left;"><?php echo esc_html( $ocrw_label ); ?></th>
-				<?php endforeach; ?>
-			</tr>
-		</thead>
-		<tbody>
-			<?php foreach ( $ocrw_body as $ocrw_row ) : ?>
-				<tr>
-					<?php foreach ( $ocrw_row as $ocrw_cell ) : ?>
-						<td class="td" style="text-align: left;"><?php echo esc_html( $ocrw_cell ); ?></td>
-					<?php endforeach; ?>
-				</tr>
-			<?php endforeach; ?>
-		</tbody>
-	</table>
-<?php endif; ?>
+<?php
+wc_get_template(
+	'emails/codes-table.php',
+	array(
+		'rows'      => $rows,
+		'guest_url' => $guest_url,
+	),
+	'',
+	OCRW_DIR . 'views/'
+);
+?>
 
 <?php
 if ( $additional_content ) {
