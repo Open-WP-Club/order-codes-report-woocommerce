@@ -1,0 +1,175 @@
+# Copyright (C) 2027 Open WP Club
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Order Codes Report for WooCommerce 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/Open-WP-Club/order-codes-report-woocommerce/issues\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2027-01-01T20:22:34+00:00\n"
+"X-Domain: order-codes-report-woocommerce\n"
+"Language: bg_BG\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Description of the plugin
+#: order-codes-report-woocommerce.php
+msgid "Gives customers a spreadsheet of the product codes in each order (SKU, EAN/GTIN, commodity code, country of origin), attached to order emails and downloadable from My Account."
+msgstr "Дава на клиентите таблица с продуктовите кодове във всяка поръчка (SKU, EAN/GTIN, код по КН, държава на произход), прикачена към имейлите за поръчка и достъпна за изтегляне от „Моят профил“."
+
+#. Plugin Name of the plugin
+#: order-codes-report-woocommerce.php
+msgid "Order Codes Report for WooCommerce"
+msgstr "Справка с кодове на поръчки за WooCommerce"
+
+#: includes/class-account.php:31
+msgid "Product codes"
+msgstr "Продуктови кодове"
+
+#: includes/class-account.php:50
+msgid "Download product codes"
+msgstr "Изтегли продуктовите кодове"
+
+#: includes/class-account.php:67
+msgid "Download product codes report"
+msgstr "Изтегли справката с продуктови кодове"
+
+#: includes/class-columns.php:24
+msgid "SKU"
+msgstr "SKU"
+
+#: includes/class-columns.php:25
+msgid "Product"
+msgstr "Продукт"
+
+#: includes/class-columns.php:26
+msgid "EAN / GTIN"
+msgstr "EAN / GTIN"
+
+#: includes/class-columns.php:27
+msgid "MPN"
+msgstr "MPN"
+
+#: includes/class-columns.php:28
+msgid "Commodity code (CN8 / HS)"
+msgstr "Код по КН (КН8 / HS)"
+
+#: includes/class-columns.php:29
+msgid "Country of origin"
+msgstr "Държава на произход"
+
+#: includes/class-columns.php:30
+msgid "Customs description"
+msgstr "Митническо описание"
+
+#: includes/class-columns.php:31
+msgid "Quantity"
+msgstr "Количество"
+
+#: includes/class-download.php:56
+msgid "This download link has expired. Open the order again and use the new link."
+msgstr "Връзката за изтегляне е изтекла. Отворете поръчката отново и използвайте новата връзка."
+
+#: includes/class-download.php:61
+msgid "You cannot download the codes of this order."
+msgstr "Нямате достъп до кодовете на тази поръчка."
+
+#: includes/class-download.php:66
+msgid "The codes file could not be created. Please try again later."
+msgstr "Файлът с кодовете не можа да бъде създаден. Опитайте отново по-късно."
+
+#. translators: %s: order number. Used as a file name: keep it short, without spaces.
+#: includes/class-report.php:54
+#, php-format
+msgid "order-%s-codes"
+msgstr "poruchka-%s-kodove"
+
+#. translators: Spreadsheet sheet name, at most 31 characters.
+#: includes/class-report.php:88
+msgid "Order codes"
+msgstr "Кодове по поръчка"
+
+#: includes/class-settings.php:89 includes/class-settings.php:90 views/settings-page.php:21
+msgid "Order Codes Report"
+msgstr "Справка с кодове"
+
+#: includes/functions.php:36
+msgid "Settings"
+msgstr "Настройки"
+
+#: includes/functions.php:56
+msgid "Documentation"
+msgstr "Документация"
+
+#: includes/functions.php:57
+msgid "Report issues"
+msgstr "Докладвай проблем"
+
+#: views/settings-page.php:23
+msgid "Give customers a spreadsheet of the product codes in each order. The codes come from the product fields WooCommerce already has: SKU, GTIN/EAN, MPN and, under Shipping → Customs, the commodity code, country of origin and customs description."
+msgstr "Дайте на клиентите таблица с продуктовите кодове във всяка поръчка. Кодовете идват от полетата, които WooCommerce вече има: SKU, GTIN/EAN, MPN, а в „Доставка → Митници“ – кода на стоката, държавата на произход и митническото описание."
+
+#: views/settings-page.php:24
+msgid "Each order keeps the codes it was placed with, so later catalog changes do not change old reports."
+msgstr "Всяка поръчка пази кодовете към момента на създаването си, така че по-късни промени в каталога не променят старите справки."
+
+#: views/settings-page.php:32
+msgid "File format"
+msgstr "Формат на файла"
+
+#: views/settings-page.php:37
+msgid "Excel (XLSX): codes stay text, leading zeros are kept"
+msgstr "Excel (XLSX): кодовете остават текст и водещите нули се запазват"
+
+#: views/settings-page.php:41
+msgid "CSV"
+msgstr "CSV"
+
+#: views/settings-page.php:44
+msgid "XLSX needs the PHP zip extension, which this server does not have. Reports are sent as CSV."
+msgstr "XLSX изисква PHP разширението zip, което липсва на този сървър. Справките се изпращат като CSV."
+
+#: views/settings-page.php:50
+msgid "CSV delimiter"
+msgstr "Разделител в CSV"
+
+#: views/settings-page.php:53
+msgid "Semicolon (;), for Excel with European settings"
+msgstr "Точка и запетая (;), за Excel с европейски настройки"
+
+#: views/settings-page.php:54
+msgid "Comma (,)"
+msgstr "Запетая (,)"
+
+#: views/settings-page.php:59
+msgid "Columns"
+msgstr "Колони"
+
+#: views/settings-page.php:68
+msgid "When no column is ticked, the default columns are used."
+msgstr "Ако не е избрана нито една колона, се използват колоните по подразбиране."
+
+#: views/settings-page.php:73
+msgid "Attach to emails"
+msgstr "Прикачи към имейли"
+
+#: views/settings-page.php:86
+msgid "Customers"
+msgstr "Клиенти"
+
+#: views/settings-page.php:91
+msgid "Every customer, guests included"
+msgstr "Всички клиенти, включително гости"
+
+#: views/settings-page.php:95
+msgid "Only customers with one of these roles (for example, your B2B role):"
+msgstr "Само клиенти с някоя от тези роли (например вашата B2B роля):"
+
+#: views/settings-page.php:109
+msgid "My Account"
+msgstr "Моят профил"
+
+#: views/settings-page.php:113
+msgid "Let customers download the report of their paid orders from My Account"
+msgstr "Клиентите могат да изтеглят справката за платените си поръчки от „Моят профил“"
+

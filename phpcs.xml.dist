@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<ruleset name="order-codes-report-woocommerce">
+	<description>Coding standard for order-codes-report-woocommerce: the shared Open WP Club rules.</description>
+
+	<file>order-codes-report-woocommerce.php</file>
+	<file>uninstall.php</file>
+	<file>includes</file>
+	<file>views</file>
+
+	<rule ref="OpenWPClub"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="order-codes-report-woocommerce"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="ocrw"/>
+				<element value="order_codes_report_woocommerce"/>
+				<element value="OpenWPClub\OrderCodesReport"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- WooCommerce registers these capabilities. -->
+	<rule ref="WordPress.WP.Capabilities">
+		<properties>
+			<property name="custom_capabilities" type="array">
+				<element value="manage_woocommerce"/>
+				<element value="edit_shop_orders"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>
